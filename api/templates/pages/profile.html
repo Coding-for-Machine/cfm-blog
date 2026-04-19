@@ -1,0 +1,123 @@
+{% extends "layouts/base.html" %}
+
+{% block content %}
+<div class="profile-page">
+
+  <!-- PROFILE HEADER -->
+  <div class="profile-header">
+    <div class="profile-header-inner">
+      <div class="profile-avatar-lg">{{ initials }}</div>
+      <div class="profile-info">
+        <h1 class="profile-name">{{ profileUser.Name }}</h1>
+        <p class="profile-email">{{ profileUser.Email }}</p>
+        <p class="profile-bio">{{ profileUser.Bio }}</p>
+        <div class="profile-stats-row">
+          <div class="profile-stat">
+            <span class="ps-num">{{ postCount }}</span>
+            <span class="ps-lbl">Post</span>
+          </div>
+          <div class="profile-stat">
+            <span class="ps-num">{{ totalLikes }}</span>
+            <span class="ps-lbl">Like oldi</span>
+          </div>
+          <div class="profile-stat">
+            <span class="ps-num">{{ totalViews }}</span>
+            <span class="ps-lbl">Ko'rishlar</span>
+          </div>
+          <div class="profile-stat">
+            <span class="ps-num">{{ totalComments }}</span>
+            <span class="ps-lbl">Izohlar</span>
+          </div>
+        </div>
+      </div>
+      <div class="profile-actions">
+        <a href="/write" class="btn btn-primary">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Yangi post
+        </a>
+        <a href="/logout" class="btn btn-ghost btn-sm">Chiqish</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS CARDS -->
+  <div class="container" style="padding-top:2rem">
+    <div class="stats-cards">
+      <div class="stats-card">
+        <div class="stats-card-icon">📝</div>
+        <div class="stats-card-body">
+          <div class="stats-card-num">{{ postCount }}</div>
+          <div class="stats-card-lbl">Jami postlar</div>
+        </div>
+      </div>
+      <div class="stats-card">
+        <div class="stats-card-icon">❤️</div>
+        <div class="stats-card-body">
+          <div class="stats-card-num">{{ totalLikes }}</div>
+          <div class="stats-card-lbl">Like oldi</div>
+        </div>
+      </div>
+      <div class="stats-card">
+        <div class="stats-card-icon">👁</div>
+        <div class="stats-card-body">
+          <div class="stats-card-num">{{ totalViews }}</div>
+          <div class="stats-card-lbl">Jami ko'rishlar</div>
+        </div>
+      </div>
+      <div class="stats-card">
+        <div class="stats-card-icon">💬</div>
+        <div class="stats-card-body">
+          <div class="stats-card-num">{{ totalComments }}</div>
+          <div class="stats-card-lbl">Izohlar</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MY POSTS -->
+    <div class="section-head" style="margin-top:2.5rem">
+      <h2 class="section-title">Mening postlarim</h2>
+      <a href="/write" class="btn btn-primary btn-sm">+ Yangi post</a>
+    </div>
+
+    {% if myPosts %}
+    <div class="posts-grid">
+      {% for post in myPosts %}
+      <article class="post-card" onclick="location.href='/post/{{ post.Slug }}'">
+        <div class="post-card-thumb">
+          <div class="post-thumb-emoji">{{ tagEmoji(post.Tag) }}</div>
+          {% if post.VideoURL %}
+          <div class="video-badge">
+            <svg width="10" height="10" fill="currentColor" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            HLS
+          </div>
+          {% endif %}
+        </div>
+        <div class="post-card-body">
+          <div class="post-meta-row">
+            <span class="tag {{ tagColor(post.Tag) }}">{{ post.Tag }}</span>
+            <span class="post-date">{{ post.CreatedAt.Format("02.01.2006") }}</span>
+          </div>
+          <h3 class="post-card-title">{{ post.Title }}</h3>
+          <p class="post-card-sub">{{ post.Subtitle }}</p>
+        </div>
+        <div class="post-card-footer">
+          <div class="post-card-stats">
+            <span class="stat-item">❤️ {{ post.Likes|length }}</span>
+            <span class="stat-item">💬 {{ post.Comments|length }}</span>
+            <span class="stat-item">👁 {{ post.Views }}</span>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">✍️</div>
+      <h3>Hali postingiz yo'q</h3>
+      <p>Birinchi maqolangizni yozing va auditoriyangizni qurishni boshlang!</p>
+      <a href="/write" class="btn btn-primary" style="margin-top:1rem">Birinchi postni yozish</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends "layouts/auth.html" %}
+
+{% block content %}
+<div class="auth-card">
+  <div class="auth-card-header">
+    <div class="otp-icon">🔐</div>
+    <h1>Email tasdiqlash</h1>
+    <p><strong>{{ email }}</strong> manzilingizga 6 raqamli kod yuborildi</p>
+    <p class="otp-dev-hint">⚙️ Dev rejim: OTP kodni terminalda ko'ring</p>
+  </div>
+
+  {% if error %}
+  <div class="alert alert-error">
+    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    {{ error }}
+  </div>
+  {% endif %}
+
+  {% if success %}
+  <div class="alert alert-success">
+    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+    {{ success }}
+  </div>
+  {% endif %}
+
+  <form method="POST" action="/otp/verify" class="auth-form" id="otpForm">
+    <input type="hidden" name="email" value="{{ email }}">
+
+    <div class="otp-inputs-wrap">
+      <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" name="d1" id="d1" autofocus>
+      <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" name="d2" id="d2">
+      <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" name="d3" id="d3">
+      <div class="otp-sep">—</div>
+      <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" name="d4" id="d4">
+      <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" name="d5" id="d5">
+      <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" name="d6" id="d6">
+    </div>
+
+    <div class="otp-timer-row">
+      <span id="timerText">Kod amal qilish vaqti: <strong id="timer">04:59</strong></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-full btn-lg" id="otpSubmitBtn">
+      Tasdiqlash
+    </button>
+  </form>
+
+  <form method="POST" action="/otp/resend" class="resend-form">
+    <input type="hidden" name="email" value="{{ email }}">
+    <p class="auth-footer-text">
+      Kod kelmadimi?
+      <button type="submit" class="link-btn" id="resendBtn" disabled>Qayta yuborish</button>
+      <span id="resendTimer">(60s)</span>
+    </p>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// ── OTP input auto-advance ───────────────────────────────────────────────────
+const digits = document.querySelectorAll('.otp-digit');
+digits.forEach((inp, i) => {
+  inp.addEventListener('input', function(){
+    this.value = this.value.replace(/[^0-9]/g, '');
+    if(this.value && i < digits.length - 1){
+      digits[i+1].focus();
+    }
+    // Auto submit when all filled
+    const all = [...digits].map(d => d.value).join('');
+    if(all.length === 6) {
+      setTimeout(() => document.getElementById('otpForm').submit(), 200);
+    }
+  });
+  inp.addEventListener('keydown', function(e){
+    if(e.key === 'Backspace' && !this.value && i > 0){
+      digits[i-1].focus();
+      digits[i-1].value = '';
+    }
+    if(e.key === 'ArrowLeft' && i > 0) digits[i-1].focus();
+    if(e.key === 'ArrowRight' && i < digits.length-1) digits[i+1].focus();
+  });
+  inp.addEventListener('paste', function(e){
+    e.preventDefault();
+    const text = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g,'');
+    [...text.slice(0,6)].forEach((ch, j) => {
+      if(digits[j]) digits[j].value = ch;
+    });
+    const filled = text.length;
+    if(filled > 0) digits[Math.min(filled, 5)].focus();
+    if(filled >= 6) setTimeout(() => document.getElementById('otpForm').submit(), 200);
+  });
+});
+
+// ── Countdown timer ───────────────────────────────────────────────────────────
+let seconds = 299;
+const timerEl = document.getElementById('timer');
+const interval = setInterval(() => {
+  seconds--;
+  if(seconds <= 0){ clearInterval(interval); timerEl.textContent = '00:00'; return; }
+  const m = Math.floor(seconds / 60).toString().padStart(2,'0');
+  const s = (seconds % 60).toString().padStart(2,'0');
+  timerEl.textContent = `${m}:${s}`;
+}, 1000);
+
+// ── Resend button countdown ───────────────────────────────────────────────────
+let resendSec = 60;
+const resendBtn = document.getElementById('resendBtn');
+const resendTimer = document.getElementById('resendTimer');
+const resendInterval = setInterval(() => {
+  resendSec--;
+  resendTimer.textContent = resendSec > 0 ? `(${resendSec}s)` : '';
+  if(resendSec <= 0){
+    clearInterval(resendInterval);
+    resendBtn.disabled = false;
+    resendTimer.textContent = '';
+  }
+}, 1000);
+</script>
+{% endblock %}

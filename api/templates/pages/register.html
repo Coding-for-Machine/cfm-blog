@@ -1,0 +1,82 @@
+{% extends "layouts/auth.html" %}
+
+{% block content %}
+<div class="auth-card">
+  <div class="auth-card-header">
+    <h1>Hisob yaratish ✨</h1>
+    <p>INKWELL jamoasiga qo'shiling</p>
+  </div>
+
+  {% if error %}
+  <div class="alert alert-error">
+    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    {{ error }}
+  </div>
+  {% endif %}
+
+  <form method="POST" action="/register" class="auth-form">
+    <div class="form-group">
+      <label>Ism familiya</label>
+      <div class="input-wrap">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <input type="text" name="name" placeholder="Ali Valiyev" value="{{ name }}" required autofocus>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Email manzil</label>
+      <div class="input-wrap">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <input type="email" name="email" placeholder="siz@email.com" value="{{ email }}" required>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Parol</label>
+      <div class="input-wrap">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <input type="password" name="password" id="regPw" placeholder="Kamida 6 ta belgi" required oninput="checkStrength(this.value)">
+        <button type="button" class="pw-toggle" onclick="toggleRegPw()">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <div class="pw-strength" id="pwStrength">
+        <div class="pw-bar" id="pwBar"></div>
+      </div>
+      <div class="pw-label" id="pwLabel"></div>
+    </div>
+    <button type="submit" class="btn btn-primary btn-full btn-lg">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      OTP kod olish
+    </button>
+  </form>
+
+  <p class="auth-footer-text">
+    Hisob bormi?
+    <a href="/login">Kiring</a>
+  </p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleRegPw(){
+  const inp = document.getElementById('regPw');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+function checkStrength(val){
+  const bar = document.getElementById('pwBar');
+  const lbl = document.getElementById('pwLabel');
+  let score = 0;
+  if(val.length >= 6) score++;
+  if(val.length >= 10) score++;
+  if(/[A-Z]/.test(val)) score++;
+  if(/[0-9]/.test(val)) score++;
+  if(/[^A-Za-z0-9]/.test(val)) score++;
+  const levels = ['','Juda zaif','Zaif','O\'rtacha','Kuchli','Juda kuchli'];
+  const colors = ['','#e74c3c','#e67e22','#f1c40f','#2ecc71','#27ae60'];
+  bar.style.width = (score * 20) + '%';
+  bar.style.background = colors[score] || '#e74c3c';
+  lbl.textContent = levels[score] || '';
+  lbl.style.color = colors[score] || '#e74c3c';
+}
+</script>
+{% endblock %}

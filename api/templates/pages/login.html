@@ -1,0 +1,78 @@
+{% extends "layouts/auth.html" %}
+
+{% block content %}
+<div class="auth-card">
+  <div class="auth-card-header">
+    <h1>Xush kelibsiz 👋</h1>
+    <p>Hisobingizga kiring</p>
+  </div>
+
+  {% if error %}
+  <div class="alert alert-error">
+    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    {{ error }}
+  </div>
+  {% endif %}
+
+  <form method="POST" action="/login" class="auth-form">
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="form-group">
+      <label>Email manzil</label>
+      <div class="input-wrap">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <input type="email" name="email" placeholder="siz@email.com" value="{{ email }}" required autofocus>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>
+        Parol
+        <a href="#" class="label-link">Unutdingizmi?</a>
+      </label>
+      <div class="input-wrap">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <input type="password" name="password" id="passwordInput" placeholder="••••••••" required>
+        <button type="button" class="pw-toggle" onclick="togglePw()">
+          <svg id="eyeIcon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary btn-full btn-lg">Kirish</button>
+  </form>
+
+  <div class="auth-divider"><span>Demo hisoblar</span></div>
+  <div class="demo-accounts">
+    <button class="demo-btn" onclick="fillDemo('admin@inkwell.uz','admin123')">
+      <div class="demo-avatar">A</div>
+      <div>
+        <div class="demo-name">Admin</div>
+        <div class="demo-email">admin@inkwell.uz</div>
+      </div>
+    </button>
+    <button class="demo-btn" onclick="fillDemo('sarvar@inkwell.uz','sarvar123')">
+      <div class="demo-avatar" style="background:var(--accent2)">S</div>
+      <div>
+        <div class="demo-name">Sarvar Yusupov</div>
+        <div class="demo-email">sarvar@inkwell.uz</div>
+      </div>
+    </button>
+  </div>
+
+  <p class="auth-footer-text">
+    Hisob yo'qmi?
+    <a href="/register">Ro'yxatdan o'ting</a>
+  </p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function togglePw(){
+  const inp = document.getElementById('passwordInput');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+function fillDemo(email, pw){
+  document.querySelector('input[name="email"]').value = email;
+  document.querySelector('input[name="password"]').value = pw;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,85 @@
+<header class="navbar" id="navbar">
+  <div class="nav-inner">
+    <div class="nav-left">
+      <a href="/" class="nav-logo">INK<span>WELL</span></a>
+      <nav class="nav-links">
+        <a href="/" class="nav-link {% if page == 'home' %}active{% endif %}">Bosh sahifa</a>
+        <a href="/?tag=Texnologiya" class="nav-link">Texnologiya</a>
+        <a href="/?tag=Dizayn" class="nav-link">Dizayn</a>
+        <a href="/?tag=Video" class="nav-link">Video</a>
+      </nav>
+    </div>
+
+    <div class="nav-center">
+      <form class="search-form" action="/" method="GET">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" name="q" placeholder="Maqola qidirish..." class="search-input" value="">
+      </form>
+    </div>
+
+    <div class="nav-right">
+      <button class="icon-btn" id="themeToggle" title="Mavzu">
+        <svg id="themeIconSun" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        <svg id="themeIconMoon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+
+      {% if isLoggedIn %}
+        <a href="/write" class="btn btn-primary btn-sm">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Yozish
+        </a>
+        <div class="profile-wrap">
+          <button class="avatar-btn" id="avatarBtn">
+            <div class="avatar">{{ user.initials }}</div>
+          </button>
+          <div class="dropdown" id="dropdown">
+            <div class="dropdown-user">
+              <div class="avatar avatar-md">{{ user.initials }}</div>
+              <div>
+                <div class="dropdown-name">{{ user.name }}</div>
+                <div class="dropdown-email">{{ user.email }}</div>
+              </div>
+            </div>
+            <div class="dropdown-divider"></div>
+            <a href="/profile" class="dropdown-item">
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              Profilim
+            </a>
+            <a href="/write" class="dropdown-item">
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              Post yozish
+            </a>
+            <div class="dropdown-divider"></div>
+            <a href="/logout" class="dropdown-item danger">
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              Chiqish
+            </a>
+          </div>
+        </div>
+      {% else %}
+        <a href="/login" class="btn btn-ghost btn-sm">Kirish</a>
+        <a href="/register" class="btn btn-primary btn-sm">Ro'yxat</a>
+      {% endif %}
+
+      <button class="mobile-menu-btn" id="mobileMenuBtn">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile nav -->
+  <div class="mobile-nav" id="mobileNav">
+    <a href="/" class="mobile-nav-link">Bosh sahifa</a>
+    <a href="/?tag=Texnologiya" class="mobile-nav-link">Texnologiya</a>
+    <a href="/?tag=Dizayn" class="mobile-nav-link">Dizayn</a>
+    <a href="/?tag=Video" class="mobile-nav-link">Video</a>
+    {% if isLoggedIn %}
+      <a href="/write" class="mobile-nav-link">Post yozish</a>
+      <a href="/profile" class="mobile-nav-link">Profilim</a>
+      <a href="/logout" class="mobile-nav-link danger">Chiqish</a>
+    {% else %}
+      <a href="/login" class="mobile-nav-link">Kirish</a>
+      <a href="/register" class="mobile-nav-link">Ro'yxatdan o'tish</a>
+    {% endif %}
+  </div>
+</header>

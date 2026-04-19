@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title>HLS Video Player</title>
+    
+    <!-- Siz so'ragan skript (bu hls uchun emas, lekin saqlab qolindi) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html.js/0.10.1/HTML.min.js" integrity="sha512-dPCkgoVmbg1hO/2lZUJISP5ywyzMK3iXiF4HFfBBqsyCeelsW9znKmcX+nzXRRTt8ejdSmhTLw7tH8NH1yOZDg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    
+    <!-- Video ishlashi uchun zarur bo'lgan kutubxona -->
+    <script src="https://jsdelivr.net"></script>
+
+    <style>
+        .video-container { max-width: 800px; margin: 20px auto; background: #000; }
+        video { width: 100%; display: block; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+<div class="video-container">
+    <video id="video" controls poster="https://placeholder.com..."></video>
+</div>
+
+<script>
+    const video = document.getElementById('video');
+    const videoSrc = 'http://localhost:9000/my-app-bucket/media/movies/hls/3/index.m3u8';
+
+    if (Hls.isSupported()) {
+        const hls = new Hls({
+            debug: false,
+            enableWorker: true
+        });
+        hls.loadSource(videoSrc);
+        hls.attachMedia(video);
+        hls.on(Hls.Events.MANIFEST_PARSED, function() {
+            console.log("HLS videoni o'qishni boshladi.");
+        });
+    } 
+    else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+        video.src = videoSrc;
+    }
+</script>
+
+</body>
+</html>

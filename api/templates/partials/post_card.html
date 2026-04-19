@@ -1,0 +1,40 @@
+<article class="post-card" onclick="location.href='/post/{{ post.Slug }}'">
+  <div class="post-card-thumb">
+    <div class="post-thumb-emoji">{{ tagEmoji(post.Tag) }}</div>
+    {% if post.VideoURL %}
+    <div class="video-badge">
+      <svg width="10" height="10" fill="currentColor" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      HLS
+    </div>
+    {% endif %}
+  </div>
+  
+  <div class="post-card-body">
+    <div class="post-meta-row">
+      <span class="tag {{ tagColor(post.Tag) }}">{{ post.Tag }}</span>
+      <span class="post-date">{{ post.CreatedAt.Format("02.01.2006") }}</span>
+    </div>
+    <h3 class="post-card-title">{{ post.Title }}</h3>
+    <p class="post-card-sub">{{ post.Subtitle }}</p>
+  </div>
+  <div class="post-card-footer">
+    <div class="author-mini">
+      <div class="avatar avatar-sm">{{ post.Author|slice:":1"|upper }}</div>
+      <span class="author-mini-name">{{ post.Author }}</span>
+    </div>
+    <div class="post-card-stats">
+      <span class="stat-item">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        {{ post.Likes|length }}
+      </span>
+      <span class="stat-item">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        {{ post.Comments|length }}
+      </span>
+      <span class="stat-item">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        {{ post.Views }}
+      </span>
+    </div>
+  </div>
+</article>

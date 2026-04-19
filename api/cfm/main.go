@@ -1,10 +1,14 @@
 package main
 
 import (
+	"context"
 	"log"
 
+	"github.com/Coding-for-Machine/cfm-blog/internal/config"
+	"github.com/Coding-for-Machine/cfm-blog/internal/database"
+	"github.com/Coding-for-Machine/cfm-blog/internal/handlers"
+	"github.com/Coding-for-Machine/cfm-blog/internal/repository"
 	"github.com/gofiber/fiber/v3"
-	"github.com/gofiber/fiber/v3/middleware/static"
 	"github.com/gofiber/template/django/v3"
 )
 
@@ -12,21 +16,28 @@ func main() {
 	// 1. Engine sozlash
 	engine := django.New("./templates", ".html")
 
-	// 2. App-ni yaratish
+	cfg := config.Load()
+	ctx := context.Background()
+
+	// 1. Bazani tekshirish
+	dbPool, err := database.NewPostgresPool(ctx, cfg.DatabaseURL)
+	if err != nil {
+		log.Fatal("DATABASE ERROR: ", err)
+	}
+	// defer ni faqat err == nil bo'lganda chaqirish kerak
+	defer dbPool.Close()
+
+	// 2. Repository va Handler (Nil emasligiga ishonch hosil qiling)
+	postRepo := repository.NewPostRepository(dbPool)
+	postHandler := &handlers.PostHandler{Repo: postRepo}
+
 	app := fiber.New(fiber.Config{
 		Views: engine,
 	})
 
-	// 3. Statik fayllarni ulash (CSS, JS uchun kerak bo'ladi)
-	app.Get("/static/*", static.New("./static"))
-	// 4. Route
-	app.Get("/", func(c fiber.Ctx) error {
-		// templates/home/index.html faylini qidiradi
-		return c.Render("home/index", fiber.Map{
-			"Title": "Blog - Bosh sahifa",
-		})
-	})
+	// 3. Routelarni tekshiring
+	// Agar GetHomePosts ni topolmasa, invalid handler xatosi chiqadi
+	app.Get("/", postHandler.GetPostsAPI)
 
-	// 5. Portni tinglash (ikki nuqta bilan)
-	log.Fatal(app.Listen(":8081"))
+	log.Fatal(app.Listen(":" + cfg.ServerPort))
 }

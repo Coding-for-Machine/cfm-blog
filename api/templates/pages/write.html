@@ -1,0 +1,132 @@
+{% extends "layouts/base.html" %}
+
+{% block content %}
+<div class="write-page">
+  <div class="write-header">
+    <div>
+      <h1 class="write-title">Yangi maqola</h1>
+      <p class="write-subtitle">Markdown formatida yozing — real vaqtda preview</p>
+    </div>
+    <a href="/" class="btn btn-ghost btn-sm">← Orqaga</a>
+  </div>
+
+  {% if error %}
+  <div class="alert alert-error">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    {{ error }}
+  </div>
+  {% endif %}
+
+  <form method="POST" action="/write" id="writeForm">
+    <div class="write-fields">
+      <input type="text" name="title" class="write-input write-title-input" placeholder="Maqola sarlavhasi..." required>
+      <input type="text" name="subtitle" class="write-input" placeholder="Qisqa tavsif (ixtiyoriy)...">
+      <input type="url" name="video_url" class="write-input" placeholder="HLS video URL (.m3u8) — ixtiyoriy, masalan: https://example.com/stream.m3u8">
+    </div>
+
+    <div class="tag-select-row">
+      <label class="write-label">Kategoriya:</label>
+      <div class="tag-options" id="tagOptions">
+        {% for tag in tags %}
+        <button type="button" class="tag-option" data-tag="{{ tag }}" onclick="selectTag(this)">
+          {{ tagEmoji(tag) }} {{ tag }}
+        </button>
+        {% endfor %}
+      </div>
+      <input type="hidden" name="tag" id="selectedTag" value="Texnologiya">
+    </div>
+
+    <div class="editor-layout">
+      <div class="editor-panel">
+        <div class="editor-panel-head">
+          <span>✏️ Markdown</span>
+          <div class="editor-toolbar">
+            <button type="button" class="tool-btn" onclick="insertMd('**','**')" title="Bold">B</button>
+            <button type="button" class="tool-btn italic-btn" onclick="insertMd('*','*')" title="Italic">I</button>
+            <button type="button" class="tool-btn" onclick="insertMd('# ','','heading')" title="Heading">H</button>
+            <button type="button" class="tool-btn" onclick="insertMd('`','`')" title="Code">&lt;/&gt;</button>
+            <button type="button" class="tool-btn" onclick="insertMd('[','](url)')" title="Link">🔗</button>
+            <button type="button" class="tool-btn" onclick="insertMd('> ','','blockquote')" title="Quote">❝</button>
+          </div>
+        </div>
+        <textarea name="content" class="md-editor" id="mdEditor"
+          placeholder="# Salom dunyo!&#10;&#10;Bu yerga **markdown** formatida yozing...&#10;&#10;## Misol&#10;&#10;- Ro'yxat elementi&#10;- Yana bir element&#10;&#10;```javascript&#10;console.log('Hello!')&#10;```&#10;&#10;> Sitat yozish&#10;&#10;---" required></textarea>
+        <div class="editor-footer">
+          <span id="charCount">0 belgi</span>
+          <span id="wordCount">0 so'z</span>
+        </div>
+      </div>
+
+      <div class="editor-panel preview-panel">
+        <div class="editor-panel-head">
+          <span>👁️ Ko'rinish</span>
+          <span class="preview-hint">Real vaqt</span>
+        </div>
+        <div class="md-preview md-body" id="mdPreview">
+          <p class="preview-placeholder">Yozishni boshlang — bu yerda natija ko'rinadi...</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="write-actions">
+      <button type="submit" class="btn btn-primary btn-lg">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        Nashr qilish
+      </button>
+      <div class="write-tips">
+        <span>💡 Tip:</span> HLS video URL kiriting — avtomatik player qo'shiladi
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+marked.setOptions({ breaks: true, gfm: true });
+
+const editor = document.getElementById('mdEditor');
+const preview = document.getElementById('mdPreview');
+const charCount = document.getElementById('charCount');
+const wordCount = document.getElementById('wordCount');
+
+function updatePreview(){
+  const val = editor.value;
+  preview.innerHTML = val ? marked.parse(val) : '<p class="preview-placeholder">Yozishni boshlang...</p>';
+  charCount.textContent = val.length + ' belgi';
+  wordCount.textContent = (val.trim() ? val.trim().split(/\s+/).length : 0) + ' so\'z';
+}
+
+editor.addEventListener('input', updatePreview);
+
+function insertMd(before, after, type){
+  const start = editor.selectionStart;
+  const end = editor.selectionEnd;
+  const sel = editor.value.substring(start, end);
+  let insert;
+  if(type === 'heading') insert = before + (sel || 'Sarlavha');
+  else if(type === 'blockquote') insert = before + (sel || 'Sitat matni');
+  else insert = before + (sel || 'matn') + after;
+  editor.value = editor.value.substring(0, start) + insert + editor.value.substring(end);
+  editor.focus();
+  updatePreview();
+}
+
+// Tag select
+function selectTag(el){
+  document.querySelectorAll('.tag-option').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('selectedTag').value = el.dataset.tag;
+}
+// Default select first
+document.querySelector('.tag-option')?.classList.add('active');
+
+// Warn before leave
+window.addEventListener('beforeunload', function(e){
+  if(editor.value.length > 50){
+    e.returnValue = 'Saqlashni unutdingizmi?';
+  }
+});
+</script>
+{% endblock %}

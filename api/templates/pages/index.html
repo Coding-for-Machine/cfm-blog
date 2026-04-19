@@ -1,0 +1,162 @@
+{% extends "layouts/base.html" %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero-section">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-eyebrow">
+        <span class="eyebrow-dot"></span>
+        Professional Blog Platforma
+      </div>
+      <h1 class="hero-title">Fikrlar, <em>g'oyalar</em><br>va ilhomlar</h1>
+      <p class="hero-desc">Texnologiya, dizayn va hayot haqidagi eng yaxshi maqolalar. Har kuni yangi bilimlar, chuqur tahlillar.</p>
+      <div class="hero-actions">
+        <a href="#posts" class="btn btn-primary btn-lg">Maqolalarni o'qish</a>
+        {% if not isLoggedIn %}
+        <a href="/register" class="btn btn-ghost btn-lg">Muallif bo'lish</a>
+        {% else %}
+        <a href="/write" class="btn btn-ghost btn-lg">Post yozish</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="hero-stats-card">
+      <div class="hsc-title">Platforma statistikasi</div>
+      <div class="hsc-grid">
+        <div class="hsc-item">
+          <div class="hsc-num">{{ siteStats.TotalPosts }}</div>
+          <div class="hsc-lbl">Maqola</div>
+        </div>
+        <div class="hsc-item">
+          <div class="hsc-num">{{ siteStats.TotalUsers }}</div>
+          <div class="hsc-lbl">Foydalanuvchi</div>
+        </div>
+        <div class="hsc-item">
+          <div class="hsc-num">{{ siteStats.TotalViews }}</div>
+          <div class="hsc-lbl">Ko'rishlar</div>
+        </div>
+        <div class="hsc-item">
+          <div class="hsc-num">{{ siteStats.TotalLikes }}</div>
+          <div class="hsc-lbl">Likelar</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED -->
+{% if featured %}
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="section-head">
+      <h2 class="section-title"><span>🔥</span> Tanlangan postlar</h2>
+    </div>
+    <div class="featured-grid">
+      {% for post in featured %}
+        <article class="featured-card {% if loop.index == 1 %}featured-card-main{% endif %}" onclick="location.href='/post/{{ post.Slug }}'">
+          <div class="featured-thumb">
+            <div class="featured-emoji">{{ tagEmoji(post.Tag) }}</div>
+            {% if post.VideoURL %}
+            <div class="video-badge">
+              <svg width="10" height="10" fill="currentColor" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              HLS Video
+            </div>
+            {% endif %}
+          </div>
+          <div class="featured-body">
+            <div class="post-meta-row">
+              <span class="tag {{ tagColor(post.Tag) }}">{{ post.Tag }}</span>
+              <span class="post-date">{{ post.CreatedAt.Format("02.01.2006") }}</span>
+            </div>
+            <h3 class="featured-title">{{ post.Title }}</h3>
+            <p class="featured-sub">{{ post.Subtitle }}</p>
+            <div class="featured-footer">
+              <div class="author-mini">
+                <div class="avatar avatar-sm">{{ slice(post.Author, 0, 1)|upper }}</div>
+
+                <span>{{ post.Author }}</span>
+              </div>
+              
+              <div class="post-card-stats">
+                <span class="stat-item">❤️ {{ post.Likes|length }}</span>
+                <span class="stat-item">👁 {{ post.Views }}</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- FILTER TABS + POSTS -->
+<section class="section" id="posts">
+  <div class="container">
+    <div class="posts-head">
+      <h2 class="section-title">
+        {% if searchQuery %}
+          "{{ searchQuery }}" uchun natijalar
+          <span class="result-count">{{ totalResults }} ta</span>
+        {% else %}
+          Barcha maqolalar
+        {% endif %}
+      </h2>
+      <div class="cat-tabs" id="catTabs">
+        {% for tag in tags %}
+        <a href="/?tag={{ tag }}" class="cat-tab {% if activeTag == tag %}active{% endif %}">{{ tag }}</a>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if posts %}
+    <div class="posts-grid">
+      {% for post in posts %}
+      <article class="post-card" onclick="location.href='/post/{{ post.Slug }}'">
+        <div class="post-card-thumb">
+          <div class="post-thumb-emoji">{{ tagEmoji(post.Tag) }}</div>
+          {% if post.VideoURL %}
+          <div class="video-badge">
+            <svg width="10" height="10" fill="currentColor" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            HLS
+          </div>
+          {% endif %}
+          
+        </div>
+        <div class="post-card-body">
+          <div class="post-meta-row">
+            <span class="tag {{ tagColor(post.Tag) }}">{{ post.Tag }}</span>
+            <span class="post-date">{{ post.CreatedAt.Format("02.01.2006") }}</span>
+          </div>
+          <h3 class="post-card-title">{{ post.Title }}</h3>
+          <p class="post-card-sub">{{ post.Subtitle }}</p>
+        </div>
+        <div class="post-card-footer">
+          <div class="author-mini">
+            <div class="avatar avatar-sm">{{ slice(post.Author, 0, 1)|upper }}</div>
+
+            <span class="author-mini-name">{{ post.Author }}</span>
+          </div>
+          <div class="post-card-stats">
+            <span class="stat-item">❤️ {{ post.Likes|length }}</span>
+            <span class="stat-item">💬 {{ post.Comments|length }}</span>
+            <span class="stat-item">👁 {{ post.Views }}</span>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🔍</div>
+      <h3>Postlar topilmadi</h3>
+      <p>Boshqa kategoriya yoki kalit so'z sinab ko'ring</p>
+      <a href="/" class="btn btn-primary" style="margin-top:1rem">Barchasi</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+
+{% endblock %}
